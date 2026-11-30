@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* Apply a stored theme before first paint so the page never flashes. */
+try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying Through Contact at the Southwest Robotics Symposium — Valentin Gaucher</title>
+<meta name="description" content="The talk I gave at the 2026 Southwest Robotics Symposium at ASU, on the theme Robotics in Extreme Environments: why a rotorcraft in a Mars lava tube cannot avoid contact, and what changes once contact is part of the model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=7">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a class="nav-brand" href="index.html">Valentin Gaucher</a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html">About</a></li>
+      <li><a href="experience.html">Experience</a></li>
+      <li><a href="phd-research.html">PhD Research</a></li>
+      <li><a href="other-projects.html">Other Projects</a></li>
+      <li><a href="publications.html">Publications</a></li>
+      <li><a href="newsletter.html" aria-current="page">Newsletter</a></li>
+    </ul>
+    <button class="theme-toggle" type="button" aria-label="Switch theme"></button>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap prose">
+
+    <p class="crumb"><a href="newsletter.html">&larr; Newsletter</a></p>
+
+    <article class="post">
+      <p class="post-date">November 2026 &middot; Southwest Robotics Symposium</p>
+      <h1 class="post-title">Flying through contact</h1>
+
+      <figure class="fig fig-wide">
+        <img src="pictures/newsletter/swrs/lava-tube.jpg" alt="MuJoCo rendering of a Martian lava tube, with a ducted quadrotor shown recovering from a wall collision, sensing a wall by touch, and flying low over the dusty floor." width="1600" height="546">
+        <figcaption>
+          The mission concept the talk builds toward, rendered in MuJoCo.
+          <strong>Collision recovery</strong>: a wall impact absorbed and flown out of.
+          <strong>Touch</strong>: wall sensing and exploration by contact.
+          <strong>Ground effect</strong>: low flight over the floor, where the rotor wake is
+          blocked and raises dust.
+        </figcaption>
+      </figure>
+
+      <p>
+        On 2&ndash;3 November I was at the <strong>Southwest Robotics Symposium</strong> at
+        Arizona State University, organised by Professor Jnaneshwar Das on the theme
+        &laquo;&nbsp;Robotics in Extreme Environments&nbsp;&raquo;, with talks from Laurie
+        Leshin, Hiro Ono and others. I presented <em>Efficient Autonomous Flight in Interactive
+        and Extreme Environments</em>, which went on to receive the symposium's Best Paper
+        Award. Short version of the argument below.
+      </p>
+
+      <h2>Avoidance runs out</h2>
+      <p>
+        On 18 January 2024, Ingenuity's 72nd flight ended when its vision navigation lost
+        texture over smooth sand and the vehicle hit the ground hard enough to break its rotor
+        blades &mdash; the most successful planetary aircraft so far, lost to one unplanned
+        interaction with its environment. I went through that failure chain
+        <a href="post-ingenuity-hard-landing.html">in an earlier post</a>.
+      </p>
+      <p>
+        The next targets make such interactions routine rather than accidental. Mars lava tubes
+        &mdash; over 2,600 candidate pits and skylights &mdash; shield their walls from
+        radiation and may preserve biosignatures, but they are dark, dusty and cluttered. And
+        thin air makes avoidance expensive: at 1&ndash;2% of Earth's atmospheric density a
+        rotorcraft flies with very little thrust margin, so with 30% margin it can decelerate
+        horizontally at only about 3&nbsp;m/s<sup>2</sup>, and braking from 3&nbsp;m/s takes a
+        metre and a half. Inside a tube, a strictly collision-free path may not exist at all.
+      </p>
+      <p class="note">
+        The question for the talk: <em>how can a rotorcraft fly autonomously and efficiently
+        when it interacts with its environment?</em>
+      </p>
+
+      <h2>Put the interaction in the model</h2>
+      <p>
+        A controller that treats the ground or a wall as a disturbance can only react once the
+        error has appeared. A model &mdash; learned from flight data, or derived from impact
+        mechanics &mdash; lets it anticipate, and sometimes exploit, the interaction. The
+        constraint throughout is that each formulation stays solvable in milliseconds on the
+        computer the vehicle actually carries.
+      </p>
+      <p>
+        Near a surface the blocked rotor wake changes delivered thrust by more than 10%, and our
+        flight data show the effect depends not only on height but on how fast the vehicle is
+        climbing or descending. Learning that with a small network inside the controller's
+        prediction model &mdash; the <a href="project-neural-mpc.html">neural MPC work</a>
+        &mdash; cut touchdown speed by 62% across 60-odd hardware landings, at 7.2&nbsp;ms per
+        control cycle on a Raspberry&nbsp;Pi&nbsp;5. On Mars the margins are tighter still: in
+        our <a href="project-mars-heli-mujoco.html">simulator</a>, the Ingenuity model's ground
+        cushion (19% extra thrust at rest) exceeds its whole thrust margin of 7.5%.
+      </p>
+      <p>
+        The same move applies to contact. A compliant impact reverses velocity at no propulsive
+        cost, and every touch is a position measurement, available exactly where vision fails in
+        the dark. <a href="project-dual-quaternion.html">Dual quaternions</a> give the
+        post-impact state in one closed-form step that keeps the coupling between the normal
+        push and the wall's friction; <a href="project-hybrid-mpc.html">hybrid system theory</a>
+        puts contact inside the planner itself. Treated this way, contact stops being a failure
+        mode and becomes something to plan with.
+      </p>
+
+      <figure class="fig fig-quad">
+        <img src="pictures/newsletter/swrs/talk-title.jpg" alt="Valentin Gaucher presenting at a podium in front of a full auditorium, with the title slide of the talk projected behind him." loading="lazy">
+        <img src="pictures/newsletter/swrs/slide-extreme.jpg" alt="Conference slide titled Exploring the Extreme, listing the Ingenuity Flight 72 loss, the cost of exploration missions, and Mars lava tubes as a target." loading="lazy">
+        <img src="pictures/newsletter/swrs/slide-conclusion.jpg" alt="Conference slide titled Conclusion, with the points that one-shot missions demand interaction-aware autonomy and that interaction is a resource rather than a failure." loading="lazy">
+        <img src="pictures/newsletter/swrs/award.jpg" alt="Valentin Gaucher on stage holding the Best Paper certificate, next to Professor Jnaneshwar Das holding a microphone." loading="lazy">
+        <figcaption>
+          The talk, and the award at the end of it. The certificate goes to me and my advisor
+          Wenlong Zhang.
+        </figcaption>
+      </figure>
+
+      <p>
+        Next is combining ground-effect and contact-aware control in the Mars simulator with
+        lava-tube terrain, and testing impact planning in flight at Martian thrust-to-weight.
+        Thanks to Jnaneshwar Das and the organising team for a symposium that stayed on its
+        theme, and to everyone who came to argue afterwards.
+      </p>
+
+      <p class="note">
+        This work is supported by the National Science Foundation under Grant No.&nbsp;2331781.
+      </p>
+
+      <div class="pub-links">
+        <a href="pdfs/swrs2026_best_paper_award.pdf" target="_blank" rel="noopener">Award certificate (PDF)</a>
+        <a href="phd-research.html">PhD research overview</a>
+        <a href="publications.html">Publications</a>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; <span id="year">2026</span> Valentin Gaucher</span>
+    <span><a href="mailto:vgaucher@asu.edu">vgaucher@asu.edu</a></span>
+  </div>
+</footer>
+
+<script src="js/main.js?v=2"></script>
+</body>
+</html>

@@ -534,6 +534,18 @@ main { padding: 56px 0 80px; }
 .fig-pair figcaption { grid-column: 1 / -1; margin-top: 0; }
 .fig-pair img + img { margin-top: 0; }
 
+/* A 2x2 contact sheet. Photographs rather than LaTeX figures, so they are
+   cropped to a common aspect instead of each setting its own height. */
+.fig-quad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fig-quad img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  padding: 0;
+  background: var(--surface);
+}
+.fig-quad img + img { margin-top: 0; }
+.fig-quad figcaption { grid-column: 1 / -1; margin-top: 0; }
+
 /* A pulled-out statement: a proposition, a theorem, the one thing to remember. */
 .callout {
   border-left: 3px solid var(--accent);
